@@ -1,50 +1,45 @@
-from dataclasses import dataclass
-from typing import Literal
+from collections import Counter
 
 
-@dataclass
-class Rotation:
-    direction: Literal["L", "R"]
-    distance: int
+def max_pop(d: dict[str, int]) -> int:
+    """
+    Finds the key with the biggest value in a dict d and pops (max_k, max_v) out of d
+    """
+    max_key, max_v = None, 0
+    for k, v in d.items():
+        if v > max_v:
+            max_key, max_v = k, v
+    del d[max_key]
+    return int(max_key)
 
-    def from_string(string: str) -> "Rotation":
-        direction: Literal["L", "R"] = string[0]
-        distance: int = int(string[1:])
-        return Rotation(direction, distance)
+
+def min_pop(d: dict[str, int]) -> int:
+    """
+    Finds the key with the lowest value in a dict d and pops (min_k, min_v) out of d
+    """
+    min_key, min_v = None, float("inf")
+    for k, v in d.items():
+        if v < min_v:
+            min_key, min_v = k, v
+    del d[min_key]
+    return int(min_key)
 
 
 def part1(data: str) -> int:
-    position: int = 50
-    rotations: list[Rotation] = [
-        Rotation.from_string(line) for line in data.splitlines()
-    ]
-    result = 0
-    for rotation in rotations:
-        match rotation.direction:
-            case "L":
-                position = (position - rotation.distance) % 100
-            case "R":
-                position = (position + rotation.distance) % 100
-        if position == 0:
-            result += 1
+    counts = Counter(data.split())
+
+    result = 1
+    for _ in range(3):
+        result *= max_pop(counts)
+
     return result
 
 
 def part2(data: str) -> int:
-    position: int = 50
-    rotations: list[Rotation] = [
-        Rotation.from_string(line) for line in data.splitlines()
-    ]
-    result = 0
-    for rotation in rotations:
-        match rotation.direction:
-            case "L":
-                position = position - rotation.distance
-            case "R":
-                position = position + rotation.distance
-        if position <= 0 or position >= 100:
-            result += (
-                rotation.direction == "L" and (position + rotation.distance) != 0
-            ) + (abs(position) // 100)
-        position %= 100
+    counts = Counter(data.split())
+
+    result = 1
+    for _ in range(3):
+        result *= min_pop(counts)
+
     return result
