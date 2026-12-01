@@ -1,6 +1,6 @@
-# Advent of Code 2025
+# Advent of Code 2026
 
-Minimal setup for Advent of Code 2025.
+Minimal setup for Advent of Code 2026.
 
 ## Structure
 - `days/`: Contains solution files (`day01.py`, etc.)
