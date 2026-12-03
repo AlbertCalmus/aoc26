@@ -24,12 +24,18 @@ def run_day(day: int):
     else:
         data = input_path.read_text().strip()
 
+    parsed = data
+    if hasattr(module, "parse"):
+        start = time.perf_counter()
+        parsed = module.parse(data)
+        print(f"\n🔧 Parse: {(time.perf_counter() - start) * 1000:.4f} ms")
+
     for part in [1, 2]:
         func_name = f"part{part}"
         if hasattr(module, func_name):
             print(f"\n⭐ Part {part}:")
             start_time = time.perf_counter()
-            result = getattr(module, func_name)(data)
+            result = getattr(module, func_name)(parsed)
             end_time = time.perf_counter()
 
             print(f"Result: {result}")

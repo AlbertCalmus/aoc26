@@ -1,6 +1,10 @@
 from collections import Counter
 
 
+def parse(raw_data: str) -> Counter:
+    return Counter(raw_data.split())
+
+
 def max_pop(d: dict[str, int]) -> int:
     """
     Finds the key with the biggest value in a dict d and pops (max_k, max_v) out of d
@@ -25,21 +29,17 @@ def min_pop(d: dict[str, int]) -> int:
     return int(min_key)
 
 
-def part1(data: str) -> int:
-    counts = Counter(data.split())
-
+def part1(data: Counter) -> int:
     result = 1
     for _ in range(3):
-        result *= max_pop(counts)
+        result *= max_pop(data)
 
     return result
 
 
-def part2(data: str) -> int:
-    counts = Counter(data.split())
-
+def part2(data: Counter) -> int:
     result = 1
     for _ in range(3):
-        result *= min_pop(counts)
+        result *= min_pop(data)
 
     return result
