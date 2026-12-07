@@ -4,11 +4,17 @@ import time
 from pathlib import Path
 
 
+def timed(label, func, *args):
+    start = time.perf_counter()
+    result = func(*args)
+    print(f"{label}: {(time.perf_counter() - start) * 1000:.4f} ms")
+    return result
+
+
 def run_day(day: int):
     day_str = f"day{day:02d}"
     module_name = f"days.{day_str}"
-    base_dir = Path(__file__).parent
-    input_path = base_dir / "inputs" / f"{day_str}.txt"
+    input_path = Path(__file__).parent / "inputs" / f"{day_str}.txt"
 
     try:
         module = importlib.import_module(module_name)
@@ -18,38 +24,34 @@ def run_day(day: int):
         )
         return
 
-    if not input_path.exists():
+    if input_path.exists():
+        data = input_path.read_text().strip()
+    else:
         print(f"⚠️ Input file {input_path} not found.")
         data = ""
-    else:
-        data = input_path.read_text().strip()
 
-    parsed = data
-    if hasattr(module, "parse"):
-        start = time.perf_counter()
-        parsed = module.parse(data)
-        print(f"\n🔧 Parse: {(time.perf_counter() - start) * 1000:.4f} ms")
+    parse1 = getattr(module, "parse", None)
+    parse2 = getattr(module, "parse2", None)
 
-    for part in [1, 2]:
-        func_name = f"part{part}"
-        if hasattr(module, func_name):
-            print(f"\n⭐ Part {part}:")
-            start_time = time.perf_counter()
-            result = getattr(module, func_name)(parsed)
-            end_time = time.perf_counter()
+    print()
+    parsed = {1: timed("🔧 Parse", parse1, data) if parse1 else data}
+    parsed[2] = timed("🔧 Parse2", parse2, data) if parse2 else parsed[1]
 
-            print(f"Result: {result}")
-            print(f"Time:   {(end_time - start_time) * 1000:.4f} ms")
-        else:
+    for part in (1, 2):
+        solve = getattr(module, f"part{part}", None)
+        if solve is None:
             print(f"\nPart {part} not implemented.")
+            continue
+
+        print(f"\n⭐ Part {part}:")
+        result = timed("Time", solve, parsed[part])
+        print(f"Result: {result}")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Advent of Code 2025 Runner")
+    parser = argparse.ArgumentParser(description="Advent of Code 2026 Runner")
     parser.add_argument("day", type=int, help="Day number to run (e.g., 1)")
-    args = parser.parse_args()
-
-    run_day(args.day)
+    run_day(parser.parse_args().day)
 
 
 if __name__ == "__main__":
